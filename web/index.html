@@ -5,55 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice Exam</title>
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2733;--muted:#5b6b7b;--brand:#24324a;--accent:#2f9e6f;--ok:#1e8e3e;--bad:#c5221f;--warn:#b06000;--line:#dde3e8}
+:root{--bg:#fafafa;--card:#fff;--raised:#f4f4f5;--ink:#171717;--second:#525252;--muted:#6f6f6f;--line:rgba(23,23,23,.1);--accent:#1f4bb8;--accent-soft:#eef2fc;--ok:#18733a;--ok-soft:#edf7f0;--bad:#b42318;--bad-soft:#fdf0ee;--warn:#a15c00;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-header{background:var(--brand);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:1.1rem;margin:0}
-#timer{font-variant-numeric:tabular-nums;font-weight:600}
-main{max-width:900px;margin:24px auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:16px}
+body{margin:0;font:15px/24px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);height:56px}
+header>div{max-width:880px;height:100%;margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+header h1{font-size:16px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer{display:flex;align-items:center;gap:8px;font:14px var(--mono);font-variant-numeric:tabular-nums;color:var(--second)}
+main{max-width:880px;margin:32px auto;padding:0 16px}
+h2{font-size:28px;line-height:32px;font-weight:500;letter-spacing:0;margin:0 0 8px}
+h3{font-size:14px;line-height:20px;font-weight:600;margin:24px 0 8px}
+p{margin:12px 0}
+a{color:var(--accent);text-underline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px}
 .hidden{display:none!important}
-.drop{border:2px dashed var(--line);border-radius:10px;padding:36px;text-align:center;color:var(--muted);cursor:pointer}
-.drop.over{border-color:var(--accent);background:#eef8f3}
-button{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
-button.secondary{background:#fff;color:var(--brand)}
-button:disabled{opacity:.45;cursor:not-allowed}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.drop{border:1px dashed rgba(23,23,23,.24);border-radius:8px;padding:32px 16px;text-align:center;color:var(--second);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+button,select,input[type=number]{font:inherit;font-size:14px;line-height:20px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-color:var(--accent);background:var(--accent);color:#fff;font-weight:500;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
+button:hover:not(:disabled){background:#193e9a}
+button:active:not(:disabled){transform:scale(.98)}
+button.secondary{background:var(--card);border-color:var(--line);color:var(--ink)}
+button.secondary:hover:not(:disabled){background:var(--raised)}
+button:disabled{opacity:.4;cursor:not-allowed}
+select,input[type=number]{padding:0 8px;max-width:100%}
+input[type=number]{width:80px;margin-left:8px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;margin:0;accent-color:var(--accent);flex:none}
+:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .spread{justify-content:space-between}
-label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer}
-label.opt:hover{background:#f7f9fa}
-label.opt.correct{border-color:var(--ok);background:#e6f4ea}
-label.opt.wrong{border-color:var(--bad);background:#fce8e6}
-.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:999px;background:#e8eef1;color:var(--brand);margin-left:6px}
-.muted{color:var(--muted)}
-.explain{border-left:4px solid var(--accent);background:#f7fbf6;padding:10px 14px;margin-top:12px;border-radius:4px}
-.explain.bad{border-left-color:var(--bad);background:#fdf3f2}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.choice input{margin-top:4px}
+.choice b{font-weight:500}
+label.opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+label.opt:hover{background:var(--raised)}
+label.opt input{position:absolute;opacity:0;pointer-events:none}
+label.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+label.opt:has(input:disabled){cursor:default}
+label.opt>.text{min-width:0;flex:1}
+label.opt>svg{margin-top:4px}
+.bubble{width:24px;height:24px;flex:none;display:grid;place-items:center;border:1px solid rgba(23,23,23,.32);border-radius:50%;font:500 12px/1 var(--mono);color:var(--second);background:var(--card)}
+.multi .bubble{border-radius:6px}
+label.opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.picked .bubble{background:var(--accent);border-color:var(--accent);color:#fff}
+label.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+label.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.correct>svg{color:var(--ok)}.wrong>svg{color:var(--bad)}
+.correct.picked .bubble{background:var(--ok);border-color:var(--ok)}
+.wrong.picked .bubble{background:var(--bad);border-color:var(--bad)}
+.meta,.muted{color:var(--muted)}
+.meta{font-size:13px;line-height:20px}
+#qText{font-size:18px;line-height:28px;font-weight:500;margin:16px 0 8px}
+.verdict{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ok)}
+.bad .verdict,.verdict.bad{color:var(--bad)}
+.explain{border-radius:8px;background:var(--raised);padding:12px 16px;margin-top:16px}
+.ref{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
 .err{color:var(--bad);white-space:pre-wrap}
-#nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
-#nav button{width:38px;height:32px;padding:0;font-size:.8rem;background:#fff;color:var(--ink);border-color:var(--line)}
-#nav button.answered{background:#e8eef1}
-#nav button.flagged{border-color:var(--warn);border-width:2px}
-#nav button.current{outline:2px solid var(--brand)}
-#nav button.ok{background:#e6f4ea}
-#nav button.ko{background:#fce8e6}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-.bar{height:8px;background:#e8eef1;border-radius:4px;overflow:hidden}
+.err:empty{display:none}
+#nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+#nav button{width:32px;height:32px;padding:0;border-radius:50%;font:12px/1 var(--mono);background:var(--card);color:var(--second);border-color:var(--line)}
+#nav button:hover{background:var(--raised)}
+#nav button.answered{background:var(--accent);border-color:var(--accent);color:#fff}
+#nav button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+#nav button.ko{background:var(--bad);border-color:var(--bad);color:#fff}
+#nav button.flagged{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--warn)}
+#nav button.current{outline:2px solid var(--ink);outline-offset:2px}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}
+th{font-weight:400;color:var(--muted)}
+.bar{height:8px;background:var(--raised);border-radius:4px;overflow:hidden}
 .bar>span{display:block;height:100%;background:var(--accent)}
-.big{font-size:2.2rem;font-weight:700}
-.rv{border-left:4px solid var(--ok)}
-.rv.bad{border-left-color:var(--bad)}
-pre{background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:.85rem;line-height:1.45;margin:8px 0;white-space:pre;font-weight:400}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;border-radius:4px;padding:0 4px;font-size:.92em}
+.big{font-size:56px;line-height:64px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;font-size:13px;line-height:20px;margin:8px 0;white-space:pre;font-weight:400;tab-size:4}
+code{font-family:var(--mono);background:var(--raised);border-radius:4px;padding:0 4px;font-size:.9em}
 pre code{background:none;padding:0;font-size:1em}
-label.opt>span{min-width:0;flex:1}
-select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--line);max-width:100%}
+.hl-com{color:#6f6f6f}.hl-str{color:#0a6640}.hl-num{color:#005cc5}.hl-kw{color:#a5282c}.hl-type{color:#8a4600}.hl-fn{color:#6f42c1}
 .md{white-space:pre-wrap}
+@media (max-width:560px){.card{padding:16px}main{margin:16px auto}}
 </style>
 </head>
 <body>
-<header><h1 id="header">Practice Exam</h1><span id="timer"></span></header>
+<header><div><h1 id="header">Practice Exam</h1><span id="timer" class="hidden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span id="timeText"></span></span></div></header>
 <main>
 
 <section id="load" class="card hidden">
@@ -63,7 +96,7 @@ select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--li
   </div>
   <div id="uploadBox" class="hidden">
     <p class="muted">Or use your own JSON file that follows the <a href="/schema.json">schema</a>. It stays in your browser.</p>
-    <div id="drop" class="drop">Drop a .json file here or click to choose
+    <div id="drop" class="drop" role="button" tabindex="0">Drop a .json file here or click to choose
       <input type="file" id="file" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -76,36 +109,37 @@ select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--li
   <h3>Domains</h3>
   <div id="domainList"></div>
   <h3>Options</h3>
-  <div class="row"><label>Number of questions <input type="number" id="numQ" min="1" style="width:80px"></label><span id="poolInfo" class="muted"></span></div>
+  <div class="row"><label>Number of questions <input type="number" id="numQ" min="1"></label><span id="poolInfo" class="meta"></span></div>
   <p>
-    <label><input type="checkbox" id="weighted" checked> Spread questions by domain weighting</label><br>
-    <label><input type="checkbox" id="shuffleQ" checked> Shuffle questions</label><br>
-    <label><input type="checkbox" id="shuffleO" checked> Shuffle answer options</label>
+    <label class="choice"><input type="checkbox" id="weighted" checked>Spread questions by domain weighting</label>
+    <label class="choice"><input type="checkbox" id="shuffleQ" checked>Shuffle questions</label>
+    <label class="choice"><input type="checkbox" id="shuffleO" checked>Shuffle answer options</label>
   </p>
+  <h3>Mode</h3>
   <p>
-    <label><input type="radio" name="mode" value="practice" checked> <b>Practice</b>: check each answer and see the explanation</label><br>
-    <label><input type="radio" name="mode" value="exam"> <b>Exam simulation</b>: timed, results at the end</label>
+    <label class="choice"><input type="radio" name="mode" value="practice" checked><span><b>Practice</b><br><span class="meta">Check each answer and see the explanation</span></span></label>
+    <label class="choice"><input type="radio" name="mode" value="exam"><span><b>Exam simulation</b><br><span class="meta">Timed, results at the end</span></span></label>
   </p>
   <div class="row"><button id="start">Start</button><button class="secondary" id="reload">Load another file</button></div>
 </section>
 
 <section id="quiz" class="hidden">
   <div class="card">
-    <div class="row spread"><span id="qCount" class="muted"></span><span id="qMeta"></span></div>
+    <div class="row spread"><span id="qCount" class="meta"></span><span id="qMeta" class="meta"></span></div>
     <h3 id="qText" class="md"></h3>
     <div id="qCode"></div>
-    <p id="qHint" class="muted"></p>
+    <p id="qHint" class="meta"></p>
     <div id="opts"></div>
     <div id="feedback"></div>
     <div class="row spread" style="margin-top:16px">
       <div class="row">
-        <button class="secondary" id="prev">◀ Prev</button>
-        <button class="secondary" id="next">Next ▶</button>
-        <button class="secondary" id="flag">⚑ Flag</button>
+        <button class="secondary" id="prev"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous</button>
+        <button class="secondary" id="next">Next<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="secondary" id="flag">Flag</button>
       </div>
       <div class="row">
         <button id="check">Check answer</button>
-        <button id="submit">Finish &amp; score</button>
+        <button id="submit">Finish and score</button>
       </div>
     </div>
     <div id="nav"></div>
@@ -122,7 +156,7 @@ select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--li
     <div class="row" style="margin-top:16px">
       <button id="retryWrong">Retry incorrect</button>
       <button class="secondary" id="newSession">New session</button>
-      <label><input type="checkbox" id="onlyWrong"> Show only incorrect</label>
+      <label class="row"><input type="checkbox" id="onlyWrong">Show only incorrect</label>
     </div>
   </div>
   <div id="review"></div>
@@ -138,19 +172,71 @@ const WORDS = ['zero','one','two','three','four','five','six'];
 let data = null, S = null, timerId = null, setName = '', sent = false;
 let config = { forced: null, upload: true, results: false, once: false };
 
-/* Escape first, then a minimal markdown pass: ``` fences and `inline code`. */
-function md(text){
-  return String(text ?? '').split(/```[\w-]*\n?([\s\S]*?)```/).map((part, i) =>
-    i % 2 ? `<pre><code>${esc(part.replace(/\n$/, ''))}</code></pre>`
-          : esc(part).replace(/`([^`\n]+)`/g, '<code>$1</code>')).join('');
+/* A small offline highlighter: comments, strings, numbers, keywords, types and calls.
+   Unknown words stay plain, so an unlisted language still reads fine. */
+const KEYWORDS = new Set(('abstract as async await auto bool boolean break byte case catch chan char class const continue ' +
+  'crate def default defer del do double dyn elif else end enum except export extends extern false False final finally ' +
+  'float fn for from func function go goto if impl implements import in instanceof int interface is lambda let long loop ' +
+  'match mod move mut namespace new nil None not null or and package pass private protected pub public raise ref return ' +
+  'select self Self short signed sizeof static str struct super switch then this throw throws trait true True try type ' +
+  'typedef typeof undefined union unsafe unsigned use using var void volatile where while with yield echo fi done esac local').split(' '));
+const SQL_KEYWORDS = new Set(('add all alter and as asc between by case create delete desc distinct drop else end exists from ' +
+  'group having in index inner insert into is join left like limit not null on or order outer primary key right select set ' +
+  'table then union update values view when where with').split(' '));
+const PLAIN = ['', 'text', 'txt', 'plain', 'plaintext', 'output', 'console'];
+const HASH = ['python','py','ruby','rb','bash','sh','shell','zsh','yaml','yml','toml','perl','r','powershell','ps1','dockerfile','makefile'];
+const DASH = ['sql','lua','haskell','hs'];
+const MARKUP = ['html','xml','svg','vue'];
+
+function highlight(src, lang){
+  lang = String(lang ?? '').toLowerCase();
+  if (PLAIN.includes(lang)) return esc(src);
+  const sql = lang === 'sql';
+  const comment = MARKUP.includes(lang) ? '<!--[\\s\\S]*?-->'
+    : HASH.includes(lang) ? '(?<![\\w$])#.*'
+    : DASH.includes(lang) ? '--.*|\\/\\*[\\s\\S]*?\\*\\/'
+    : lang === 'json' ? '(?!)' : '\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/';
+  // In Rust a lone ' starts a lifetime, so only a closed character literal counts as a string.
+  const single = ['rust','rs'].includes(lang) ? "'(?:\\\\[^'\\n]+|[^'\\\\\\n])'" : "'(?:\\\\.|[^'\\\\\\n])*'";
+  const string = '"""[\\s\\S]*?"""|"(?:\\\\.|[^"\\\\\\n])*"|`(?:\\\\.|[^`\\\\])*`|' + single;
+  const re = new RegExp(`(${comment})|(${string})|(\\b\\d[\\w.]*)|([A-Za-z_$][\\w$]*)(?=(!?\\()?)`, 'g');
+  let out = '', last = 0;
+  for (const m of String(src).matchAll(re)) {
+    const [text, com, str, num, word, call] = m;
+    const cls = com ? 'com' : str ? 'str' : num ? 'num'
+      : (sql ? SQL_KEYWORDS.has(word.toLowerCase()) : KEYWORDS.has(word)) ? 'kw'
+      : /^[A-Z].*[a-z]|^[iuf](8|16|32|64|128|size)$/.test(word) ? 'type'
+      : call ? 'fn' : '';
+    out += esc(src.slice(last, m.index)) + (cls ? `<span class="hl-${cls}">${esc(text)}</span>` : esc(text));
+    last = m.index + text.length;
+  }
+  return out + esc(String(src).slice(last));
 }
-const codeBlock = src => src ? `<pre><code>${esc(src)}</code></pre>` : '';
+
+const codeBlock = (src, lang) => src ? `<pre><code>${highlight(src, lang)}</code></pre>` : '';
+
+/* A minimal markdown pass: ``` fences and `inline code`. A fence without a language uses `lang`. */
+function md(text, lang){
+  const parts = String(text ?? '').split(/```([\w+-]*)\n?([\s\S]*?)```/);
+  let out = '';
+  for (let i = 0; i < parts.length; i += 3) {
+    out += esc(parts[i]).replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    if (i + 2 < parts.length) out += codeBlock(parts[i + 2].replace(/\n$/, ''), parts[i + 1] || lang);
+  }
+  return out;
+}
+
+const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const CHECK = icon('<path d="M20 6 9 17l-5-5"/>'), CROSS = icon('<path d="M18 6 6 18M6 6l12 12"/>');
+const FLAG = icon('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>');
+const BOOK = icon('<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>');
 
 function show(id){ ['#load','#setup','#quiz','#results'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0,0); }
 
 /* ---------- loading & validation ---------- */
 const drop = $('#drop'), fileIn = $('#file');
 drop.onclick = () => fileIn.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } };
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (config.upload && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); };
@@ -196,7 +282,7 @@ async function boot(){
       return;
     }
     const sets = JSON.parse(await fetchText('/api/sets'));
-    $('#setList').innerHTML = sets.map(x => `<option value="${esc(x.name)}">${esc(x.title)} (${esc(x.questions)} q · ${esc(x.name)})</option>`).join('');
+    $('#setList').innerHTML = sets.map(x => `<option value="${esc(x.name)}">${esc(x.title)} (${esc(x.questions)} questions · ${esc(x.name)})</option>`).join('');
     $('#serverSets').classList.toggle('hidden', !sets.length);
     if (!sets.length && !config.upload) $('#loadErr').textContent = 'No valid question sets found on the server.';
   } catch (err) { $('#loadErr').textContent = err.message; }
@@ -252,8 +338,8 @@ function buildSetup(){
   ].filter(Boolean).join(' · ');
   $('#domainList').innerHTML = data.domains.map(d => {
     const n = data.questions.filter(q => String(q.domain) === String(d.id)).length;
-    return `<label class="row" style="margin:4px 0"><input type="checkbox" class="dom" value="${esc(d.id)}" ${n ? 'checked' : 'disabled'}>
-      <span>${esc(d.name)} <span class="muted">(${d.weight != null ? esc(d.weight) + '% · ' : ''}${n} q)</span></span></label>`;
+    return `<label class="choice"><input type="checkbox" class="dom" value="${esc(d.id)}" ${n ? 'checked' : 'disabled'}>
+      <span>${esc(d.name)} <span class="meta">${d.weight != null ? esc(d.weight) + '% · ' : ''}${n} ${n === 1 ? 'question' : 'questions'}</span></span></label>`;
   }).join('');
   $$('.dom').forEach(c => c.onchange = updateMax);
   $('#numQ').value = '';
@@ -302,7 +388,7 @@ function startSession(list){
     mode, i: 0, end: null, start: new Date().toISOString(),
     items: list.map(q => ({ q, order: shO ? shuffle(q.options.map(o => o.id)) : q.options.map(o => o.id), ans: new Set(), checked: false, flag: false }))
   };
-  clearInterval(timerId); $('#timer').textContent = '';
+  clearInterval(timerId); $('#timer').classList.toggle('hidden', mode !== 'exam');
   if (mode === 'exam') {
     const ex = data.exam || {};
     const perQ = ex.durationMinutes && ex.questionCount ? ex.durationMinutes / ex.questionCount : 1.5;
@@ -313,34 +399,41 @@ function startSession(list){
 }
 function tick(){
   const ms = S.end - Date.now();
-  if (ms <= 0) { clearInterval(timerId); $('#timer').textContent = '⏱ 00:00'; finish(true); return; }
+  if (ms <= 0) { clearInterval(timerId); $('#timeText').textContent = '00:00'; finish(true); return; }
   const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
-  $('#timer').textContent = `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  $('#timeText').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
 const need = q => q.type === 'multiple' ? q.selectCount : 1;
 const isRight = it => it.ans.size === it.q.correct.length && it.q.correct.every(c => it.ans.has(c));
-const optHtml = (q, id) => { const o = q.options.find(o => o.id === id); return o ? md(o.text) + codeBlock(o.code) : esc(id); };
+const optHtml = (q, id) => { const o = q.options.find(o => o.id === id); return o ? md(o.text, q.code?.language) + codeBlock(o.code, q.code?.language) : esc(id); };
 
 function refHtml(r){
   if (!r) return '';
   const safeUrl = r.url && /^https:\/\//i.test(r.url) ? r.url : null;
-  return `<div class="muted" style="margin-top:6px">📖 Reference: ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener">${esc(r.topic)}</a>` : esc(r.topic)}</div>`;
+  return `<div class="ref">${BOOK}<span>Reference: ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener">${esc(r.topic)}</a>` : esc(r.topic)}</span></div>`;
 }
 
 function render(){
   const it = S.items[S.i], q = it.q, multi = q.type === 'multiple', locked = it.checked;
   $('#qCount').textContent = `Question ${S.i + 1} of ${S.items.length}`;
-  $('#qMeta').innerHTML = `<span class="tag">${esc(domainLabel(q.domain))}</span>${q.subtopic ? `<span class="tag">${esc(q.subtopic)}</span>` : ''}`;
-  $('#qText').innerHTML = md(q.question);
-  $('#qCode').innerHTML = codeBlock(q.code?.source);
-  $('#qHint').textContent = multi ? `Select ${WORDS[q.selectCount] || q.selectCount} (${it.ans.size}/${q.selectCount} selected) · no partial credit` : 'Select one';
+  $('#qMeta').innerHTML = [domainLabel(q.domain), q.subtopic].filter(Boolean).map(esc).join(' · ');
+  $('#qText').innerHTML = md(q.question, q.code?.language);
+  $('#qCode').innerHTML = codeBlock(q.code?.source, q.code?.language);
+  $('#qHint').textContent = multi ? `Select ${WORDS[q.selectCount] || q.selectCount} · ${it.ans.size} of ${q.selectCount} selected · no partial credit` : 'Select one';
 
+  const keyed = document.activeElement?.matches('#opts input:focus-visible') ? document.activeElement.value : null;
+  $('#opts').className = multi ? 'multi' : '';
   $('#opts').innerHTML = it.order.map((oid, k) => {
-    let cls = 'opt';
-    if (locked) { if (q.correct.includes(oid)) cls += ' correct'; else if (it.ans.has(oid)) cls += ' wrong'; }
+    let cls = 'opt', mark = '';
+    if (it.ans.has(oid)) cls += ' picked';
+    if (locked) {
+      if (q.correct.includes(oid)) { cls += ' correct'; mark = CHECK; }
+      else if (it.ans.has(oid)) { cls += ' wrong'; mark = CROSS; }
+    }
     return `<label class="${cls}"><input type="${multi ? 'checkbox' : 'radio'}" name="opt" value="${esc(oid)}" ${it.ans.has(oid) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
-      <span><b>${String.fromCharCode(65 + k)}.</b> ${optHtml(q, oid)}</span></label>`;
+      <span class="bubble">${String.fromCharCode(65 + k)}</span><span class="text">${optHtml(q, oid)}</span>${mark}</label>`;
   }).join('');
+  if (keyed) $$('#opts input').find(inp => inp.value === keyed)?.focus();
   $$('#opts input').forEach(inp => inp.onchange = () => {
     if (multi) {
       if (inp.checked) { if (it.ans.size >= q.selectCount) { inp.checked = false; return; } it.ans.add(inp.value); }
@@ -350,12 +443,13 @@ function render(){
   });
 
   $('#feedback').innerHTML = locked
-    ? `<div class="explain ${isRight(it) ? '' : 'bad'}"><b>${isRight(it) ? '✔ Correct' : '✘ Incorrect'}</b><div class="md">${md(q.explanation)}</div>${refHtml(q.reference)}</div>`
+    ? `<div class="explain ${isRight(it) ? '' : 'bad'}"><div class="verdict">${isRight(it) ? CHECK + 'Correct' : CROSS + 'Incorrect'}</div><div class="md">${md(q.explanation, q.code?.language)}</div>${refHtml(q.reference)}</div>`
     : '';
 
   $('#prev').disabled = S.i === 0;
   $('#next').disabled = S.i === S.items.length - 1;
-  $('#flag').textContent = it.flag ? '⚑ Unflag' : '⚑ Flag';
+  $('#flag').innerHTML = FLAG + (it.flag ? 'Unflag' : 'Flag');
+  $('#submit').classList.toggle('secondary', S.mode === 'practice');
   $('#check').classList.toggle('hidden', S.mode !== 'practice');
   $('#check').disabled = locked || it.ans.size !== need(q);
   renderNav();
@@ -402,7 +496,7 @@ function finish(timeout){
   $('#retryWrong').disabled = ok === total;
   $('#onlyWrong').checked = false;
   const pass = data.exam.passPercent;
-  $('#passNote').textContent = (pass != null ? `Pass mark ${pass}%: ${ok / total * 100 >= pass ? 'passed' : 'not passed'}. ` : '') + 'Multi-select questions get no partial credit.';
+  $('#passNote').textContent = (pass != null ? `Pass mark ${pass}%, ${ok / total * 100 >= pass ? 'passed' : 'not passed'} · ` : '') + 'Multi-select questions get no partial credit';
   renderReview();
   show('#results');
   sendResults(timeout, ok, total);
@@ -431,15 +525,15 @@ function renderReview(){
     const right = isRight(it);
     if (only && right) return '';
     const q = it.q;
-    const yours = it.ans.size ? [...it.ans].map(id => optHtml(q, id)).join('<br>') : '<i>No answer</i>';
+    const yours = it.ans.size ? [...it.ans].map(id => optHtml(q, id)).join('<br>') : '<span class="muted">No answer</span>';
     const corr = q.correct.map(id => optHtml(q, id)).join('<br>');
-    return `<div class="card rv ${right ? '' : 'bad'}">
-      <div class="row spread"><b>${k + 1}. ${right ? '✔' : '✘'} ${esc(q.id)}</b><span><span class="tag">${esc(domainLabel(q.domain))}</span></span></div>
-      <div class="md">${md(q.question)}${q.type === 'multiple' ? ` <span class="muted">(Select ${WORDS[q.selectCount] || q.selectCount})</span>` : ''}</div>
-      ${codeBlock(q.code?.source)}
+    return `<div class="card">
+      <div class="row spread"><div class="verdict ${right ? '' : 'bad'}">${right ? CHECK : CROSS}Question ${k + 1}, ${right ? 'correct' : 'incorrect'}</div><span class="meta">${esc(domainLabel(q.domain))} · ${esc(q.id)}</span></div>
+      <div class="md">${md(q.question, q.code?.language)}${q.type === 'multiple' ? ` <span class="muted">(Select ${WORDS[q.selectCount] || q.selectCount})</span>` : ''}</div>
+      ${codeBlock(q.code?.source, q.code?.language)}
       <p><span class="muted">Your answer:</span><br>${yours}</p>
       <p><span class="muted">Correct answer:</span><br>${corr}</p>
-      <div class="explain"><div class="md">${md(q.explanation)}</div>${refHtml(q.reference)}</div>
+      <div class="explain"><div class="md">${md(q.explanation, q.code?.language)}</div>${refHtml(q.reference)}</div>
     </div>`;
   }).join('');
 }

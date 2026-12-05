@@ -11,6 +11,10 @@ cargo install --git https://github.com/3n3a/exam-practice
 Static Linux binaries (musl, no glibc), x86_64 and aarch64: `scripts/build-musl.sh`
 (needs zig, `cargo-zigbuild` and the two `*-unknown-linux-musl` rustup targets).
 
+Prebuilt binaries for Linux (x86_64, aarch64), macOS (Apple silicon) and Windows (x86_64) are on the
+[releases page](https://github.com/3n3a/exam-practice/releases). Pushing a tag that matches the
+version in `Cargo.toml`, such as `1.0.0`, builds and publishes them.
+
 ## Use
 
 ```sh

@@ -242,6 +242,8 @@ async fn run(app: Arc<App>, host: IpAddr, port: u16, open: bool) -> Result<(), S
     if open {
         let opener = if cfg!(target_os = "macos") {
             "open"
+        } else if cfg!(windows) {
+            "explorer"
         } else {
             "xdg-open"
         };
