@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Exam</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2733;--muted:#5b6b7b;--brand:#24324a;--accent:#2f9e6f;--ok:#1e8e3e;--bad:#c5221f;--warn:#b06000;--line:#dde3e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--brand);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:1.1rem;margin:0}
+#timer{font-variant-numeric:tabular-nums;font-weight:600}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:16px}
+.hidden{display:none!important}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:36px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:#eef8f3}
+button{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+button.secondary{background:#fff;color:var(--brand)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer}
+label.opt:hover{background:#f7f9fa}
+label.opt.correct{border-color:var(--ok);background:#e6f4ea}
+label.opt.wrong{border-color:var(--bad);background:#fce8e6}
+.tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:999px;background:#e8eef1;color:var(--brand);margin-left:6px}
+.muted{color:var(--muted)}
+.explain{border-left:4px solid var(--accent);background:#f7fbf6;padding:10px 14px;margin-top:12px;border-radius:4px}
+.explain.bad{border-left-color:var(--bad);background:#fdf3f2}
+.err{color:var(--bad);white-space:pre-wrap}
+#nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+#nav button{width:38px;height:32px;padding:0;font-size:.8rem;background:#fff;color:var(--ink);border-color:var(--line)}
+#nav button.answered{background:#e8eef1}
+#nav button.flagged{border-color:var(--warn);border-width:2px}
+#nav button.current{outline:2px solid var(--brand)}
+#nav button.ok{background:#e6f4ea}
+#nav button.ko{background:#fce8e6}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.bar{height:8px;background:#e8eef1;border-radius:4px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent)}
+.big{font-size:2.2rem;font-weight:700}
+.rv{border-left:4px solid var(--ok)}
+.rv.bad{border-left-color:var(--bad)}
+pre{background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:.85rem;line-height:1.45;margin:8px 0;white-space:pre;font-weight:400}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef1f4;border-radius:4px;padding:0 4px;font-size:.92em}
+pre code{background:none;padding:0;font-size:1em}
+label.opt>span{min-width:0;flex:1}
+select{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--line);max-width:100%}
+.md{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header><h1 id="header">Practice Exam</h1><span id="timer"></span></header>
+<main>
+
+<section id="load" class="card hidden">
+  <h2>Load a question set</h2>
+  <div id="serverSets" class="hidden">
+    <div class="row"><select id="setList"></select><button id="openSet">Open</button></div>
+  </div>
+  <div id="uploadBox" class="hidden">
+    <p class="muted">Or use your own JSON file that follows the <a href="/schema.json">schema</a>. It stays in your browser.</p>
+    <div id="drop" class="drop">Drop a .json file here or click to choose
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <p id="loadErr" class="err"></p>
+</section>
+
+<section id="setup" class="card hidden">
+  <h2 id="examTitle"></h2>
+  <p id="examMeta" class="muted"></p>
+  <h3>Domains</h3>
+  <div id="domainList"></div>
+  <h3>Options</h3>
+  <div class="row"><label>Number of questions <input type="number" id="numQ" min="1" style="width:80px"></label><span id="poolInfo" class="muted"></span></div>
+  <p>
+    <label><input type="checkbox" id="weighted" checked> Spread questions by domain weighting</label><br>
+    <label><input type="checkbox" id="shuffleQ" checked> Shuffle questions</label><br>
+    <label><input type="checkbox" id="shuffleO" checked> Shuffle answer options</label>
+  </p>
+  <p>
+    <label><input type="radio" name="mode" value="practice" checked> <b>Practice</b>: check each answer and see the explanation</label><br>
+    <label><input type="radio" name="mode" value="exam"> <b>Exam simulation</b>: timed, results at the end</label>
+  </p>
+  <div class="row"><button id="start">Start</button><button class="secondary" id="reload">Load another file</button></div>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="card">
+    <div class="row spread"><span id="qCount" class="muted"></span><span id="qMeta"></span></div>
+    <h3 id="qText" class="md"></h3>
+    <div id="qCode"></div>
+    <p id="qHint" class="muted"></p>
+    <div id="opts"></div>
+    <div id="feedback"></div>
+    <div class="row spread" style="margin-top:16px">
+      <div class="row">
+        <button class="secondary" id="prev">◀ Prev</button>
+        <button class="secondary" id="next">Next ▶</button>
+        <button class="secondary" id="flag">⚑ Flag</button>
+      </div>
+      <div class="row">
+        <button id="check">Check answer</button>
+        <button id="submit">Finish &amp; score</button>
+      </div>
+    </div>
+    <div id="nav"></div>
+  </div>
+</section>
+
+<section id="results" class="hidden">
+  <div class="card">
+    <div class="big" id="score"></div>
+    <p id="scoreDetail" class="muted"></p>
+    <p id="passNote" class="muted"></p>
+    <p id="sendNote" class="muted"></p>
+    <table><thead><tr><th>Domain</th><th>Correct</th><th style="width:40%"></th></tr></thead><tbody id="domTable"></tbody></table>
+    <div class="row" style="margin-top:16px">
+      <button id="retryWrong">Retry incorrect</button>
+      <button class="secondary" id="newSession">New session</button>
+      <label><input type="checkbox" id="onlyWrong"> Show only incorrect</label>
+    </div>
+  </div>
+  <div id="review"></div>
+</section>
+
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const WORDS = ['zero','one','two','three','four','five','six'];
+let data = null, S = null, timerId = null, setName = '', sent = false;
+let config = { forced: null, upload: true, results: false, once: false };
+
+/* Escape first, then a minimal markdown pass: ``` fences and `inline code`. */
+function md(text){
+  return String(text ?? '').split(/```[\w-]*\n?([\s\S]*?)```/).map((part, i) =>
+    i % 2 ? `<pre><code>${esc(part.replace(/\n$/, ''))}</code></pre>`
+          : esc(part).replace(/`([^`\n]+)`/g, '<code>$1</code>')).join('');
+}
+const codeBlock = src => src ? `<pre><code>${esc(src)}</code></pre>` : '';
+
+function show(id){ ['#load','#setup','#quiz','#results'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0,0); }
+
+/* ---------- loading & validation ---------- */
+const drop = $('#drop'), fileIn = $('#file');
+drop.onclick = () => fileIn.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (config.upload && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); };
+fileIn.onchange = () => { if (fileIn.files[0]) readFile(fileIn.files[0]); fileIn.value = ''; };
+
+function readFile(f){
+  const r = new FileReader();
+  r.onload = () => loadSet(f.name, r.result);
+  r.readAsText(f);
+}
+
+function loadSet(name, text){
+  $('#loadErr').textContent = '';
+  let d;
+  try { d = JSON.parse(text); } catch (err) { $('#loadErr').textContent = 'Invalid JSON: ' + err.message; return; }
+  const errs = validate(d);
+  if (errs.length) {
+    $('#loadErr').textContent = 'The file does not match the schema:\n• ' + errs.slice(0,25).join('\n• ') + (errs.length > 25 ? `\n…and ${errs.length-25} more` : '');
+    return;
+  }
+  data = d; setName = name; buildSetup();
+}
+
+async function fetchText(url){
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r.text();
+}
+
+$('#openSet').onclick = async () => {
+  const name = $('#setList').value;
+  try { loadSet(name, await fetchText('/sets/' + encodeURIComponent(name))); }
+  catch (err) { $('#loadErr').textContent = err.message; }
+};
+
+async function boot(){
+  try {
+    config = JSON.parse(await fetchText('/api/config'));
+    if (config.forced) {
+      $('#reload').classList.add('hidden');
+      loadSet(config.forced, await fetchText('/api/forced'));
+      if (!data) show('#load');
+      return;
+    }
+    const sets = JSON.parse(await fetchText('/api/sets'));
+    $('#setList').innerHTML = sets.map(x => `<option value="${esc(x.name)}">${esc(x.title)} (${esc(x.questions)} q · ${esc(x.name)})</option>`).join('');
+    $('#serverSets').classList.toggle('hidden', !sets.length);
+    if (!sets.length && !config.upload) $('#loadErr').textContent = 'No valid question sets found on the server.';
+  } catch (err) { $('#loadErr').textContent = err.message; }
+  $('#uploadBox').classList.toggle('hidden', !config.upload);
+  show('#load');
+}
+
+function validate(d){
+  const e = [];
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return ['Root must be an object'];
+  if (!d.exam || !d.exam.title) e.push('"exam.title" is required');
+  if (!Array.isArray(d.domains) || !d.domains.length) e.push('"domains" must be a non-empty array');
+  if (!Array.isArray(d.questions) || !d.questions.length) e.push('"questions" must be a non-empty array');
+  if (e.length) return e;
+  const dIds = new Set(d.domains.map(x => String(x.id)));
+  const seen = new Set();
+  d.questions.forEach((q, i) => {
+    const p = `questions[${i}] (${q && q.id || 'no id'})`;
+    if (!q || typeof q !== 'object') { e.push(p + ': must be an object'); return; }
+    if (!q.id) e.push(p + ': missing id'); else if (seen.has(q.id)) e.push(p + ': duplicate id'); seen.add(q.id);
+    if (!dIds.has(String(q.domain))) e.push(p + ': unknown domain ' + q.domain);
+    if (!['single','multiple'].includes(q.type)) e.push(p + ': type must be "single" or "multiple"');
+    if (!q.question) e.push(p + ': missing question text');
+    if (!Array.isArray(q.options) || q.options.length < 2) { e.push(p + ': needs at least 2 options'); return; }
+    if (q.options.some(o => !o || !o.text)) e.push(p + ': every option needs text');
+    const oIds = q.options.map(o => o && o.id);
+    if (new Set(oIds).size !== oIds.length) e.push(p + ': option ids must be unique');
+    if (!Array.isArray(q.correct) || !q.correct.length) { e.push(p + ': "correct" must be a non-empty array'); return; }
+    q.correct.forEach(c => { if (!oIds.includes(c)) e.push(p + `: correct answer "${c}" is not an option id`); });
+    if (q.type === 'single' && q.correct.length !== 1) e.push(p + ': single-answer questions need exactly 1 correct answer');
+    if (q.type === 'multiple') {
+      if (q.options.length < 4) e.push(p + ': multiple-select questions need at least 4 options');
+      if (q.selectCount !== q.correct.length) e.push(p + ': selectCount must equal the number of correct answers');
+    }
+  });
+  return e;
+}
+
+/* ---------- setup ---------- */
+const domainOf = id => data.domains.find(x => String(x.id) === String(id));
+const domainLabel = id => { const d = domainOf(id); return d ? d.name : `Domain ${id}`; };
+
+function buildSetup(){
+  const ex = data.exam || {};
+  $('#examTitle').textContent = ex.title;
+  $('#header').textContent = ex.code ? `${ex.code} · Practice Exam` : ex.title;
+  document.title = $('#header').textContent;
+  $('#examMeta').textContent = [
+    `${data.questions.length} questions loaded`,
+    ex.blueprintVersion && `Blueprint: ${ex.blueprintVersion}`,
+    ex.questionCount && ex.durationMinutes && `Real exam: ${ex.questionCount} questions in ${ex.durationMinutes} min`,
+    ex.disclaimer
+  ].filter(Boolean).join(' · ');
+  $('#domainList').innerHTML = data.domains.map(d => {
+    const n = data.questions.filter(q => String(q.domain) === String(d.id)).length;
+    return `<label class="row" style="margin:4px 0"><input type="checkbox" class="dom" value="${esc(d.id)}" ${n ? 'checked' : 'disabled'}>
+      <span>${esc(d.name)} <span class="muted">(${d.weight != null ? esc(d.weight) + '% · ' : ''}${n} q)</span></span></label>`;
+  }).join('');
+  $$('.dom').forEach(c => c.onchange = updateMax);
+  $('#numQ').value = '';
+  updateMax();
+  show('#setup');
+}
+function pool(){ const sel = $$('.dom:checked').map(c => c.value); return data.questions.filter(q => sel.includes(String(q.domain))); }
+function updateMax(){
+  const n = pool().length, inp = $('#numQ');
+  inp.max = n;
+  if (!+inp.value || +inp.value > n) inp.value = n;
+  $('#poolInfo').textContent = `${n} available`;
+  $('#start').disabled = !n;
+}
+$('#reload').onclick = () => show('#load');
+
+function weightedPick(p, n){
+  const groups = {};
+  p.forEach(q => (groups[String(q.domain)] ??= []).push(q));
+  const doms = data.domains.filter(d => groups[String(d.id)]);
+  const equal = data.domains.some(d => d.weight == null);
+  const weight = d => equal ? 1 : +d.weight || 0;
+  const tw = doms.reduce((s, d) => s + weight(d), 0) || 1;
+  const alloc = doms.map(d => { const exact = n * weight(d) / tw; return { d, k: Math.floor(exact), r: exact % 1 }; });
+  let left = n - alloc.reduce((s, a) => s + a.k, 0);
+  [...alloc].sort((a, b) => b.r - a.r).forEach(a => { if (left > 0) { a.k++; left--; } });
+  const out = [], rest = [];
+  alloc.forEach(a => { const g = shuffle(groups[String(a.d.id)]); out.push(...g.slice(0, a.k)); rest.push(...g.slice(a.k)); });
+  if (out.length < n) out.push(...shuffle(rest).slice(0, n - out.length));
+  return out;
+}
+
+$('#start').onclick = () => {
+  const p = pool();
+  const n = Math.max(1, Math.min(+$('#numQ').value || p.length, p.length));
+  let picked = $('#weighted').checked ? weightedPick(p, n) : ($('#shuffleQ').checked ? shuffle(p) : p).slice(0, n);
+  if ($('#shuffleQ').checked) picked = shuffle(picked);
+  startSession(picked);
+};
+
+/* ---------- session ---------- */
+function startSession(list){
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const shO = $('#shuffleO').checked;
+  S = {
+    mode, i: 0, end: null, start: new Date().toISOString(),
+    items: list.map(q => ({ q, order: shO ? shuffle(q.options.map(o => o.id)) : q.options.map(o => o.id), ans: new Set(), checked: false, flag: false }))
+  };
+  clearInterval(timerId); $('#timer').textContent = '';
+  if (mode === 'exam') {
+    const ex = data.exam || {};
+    const perQ = ex.durationMinutes && ex.questionCount ? ex.durationMinutes / ex.questionCount : 1.5;
+    S.end = Date.now() + Math.ceil(list.length * perQ) * 60000;
+    tick(); timerId = setInterval(tick, 1000);
+  }
+  show('#quiz'); render();
+}
+function tick(){
+  const ms = S.end - Date.now();
+  if (ms <= 0) { clearInterval(timerId); $('#timer').textContent = '⏱ 00:00'; finish(true); return; }
+  const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+  $('#timer').textContent = `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+const need = q => q.type === 'multiple' ? q.selectCount : 1;
+const isRight = it => it.ans.size === it.q.correct.length && it.q.correct.every(c => it.ans.has(c));
+const optHtml = (q, id) => { const o = q.options.find(o => o.id === id); return o ? md(o.text) + codeBlock(o.code) : esc(id); };
+
+function refHtml(r){
+  if (!r) return '';
+  const safeUrl = r.url && /^https:\/\//i.test(r.url) ? r.url : null;
+  return `<div class="muted" style="margin-top:6px">📖 Reference: ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener">${esc(r.topic)}</a>` : esc(r.topic)}</div>`;
+}
+
+function render(){
+  const it = S.items[S.i], q = it.q, multi = q.type === 'multiple', locked = it.checked;
+  $('#qCount').textContent = `Question ${S.i + 1} of ${S.items.length}`;
+  $('#qMeta').innerHTML = `<span class="tag">${esc(domainLabel(q.domain))}</span>${q.subtopic ? `<span class="tag">${esc(q.subtopic)}</span>` : ''}`;
+  $('#qText').innerHTML = md(q.question);
+  $('#qCode').innerHTML = codeBlock(q.code?.source);
+  $('#qHint').textContent = multi ? `Select ${WORDS[q.selectCount] || q.selectCount} (${it.ans.size}/${q.selectCount} selected) · no partial credit` : 'Select one';
+
+  $('#opts').innerHTML = it.order.map((oid, k) => {
+    let cls = 'opt';
+    if (locked) { if (q.correct.includes(oid)) cls += ' correct'; else if (it.ans.has(oid)) cls += ' wrong'; }
+    return `<label class="${cls}"><input type="${multi ? 'checkbox' : 'radio'}" name="opt" value="${esc(oid)}" ${it.ans.has(oid) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+      <span><b>${String.fromCharCode(65 + k)}.</b> ${optHtml(q, oid)}</span></label>`;
+  }).join('');
+  $$('#opts input').forEach(inp => inp.onchange = () => {
+    if (multi) {
+      if (inp.checked) { if (it.ans.size >= q.selectCount) { inp.checked = false; return; } it.ans.add(inp.value); }
+      else it.ans.delete(inp.value);
+    } else it.ans = new Set([inp.value]);
+    render();
+  });
+
+  $('#feedback').innerHTML = locked
+    ? `<div class="explain ${isRight(it) ? '' : 'bad'}"><b>${isRight(it) ? '✔ Correct' : '✘ Incorrect'}</b><div class="md">${md(q.explanation)}</div>${refHtml(q.reference)}</div>`
+    : '';
+
+  $('#prev').disabled = S.i === 0;
+  $('#next').disabled = S.i === S.items.length - 1;
+  $('#flag').textContent = it.flag ? '⚑ Unflag' : '⚑ Flag';
+  $('#check').classList.toggle('hidden', S.mode !== 'practice');
+  $('#check').disabled = locked || it.ans.size !== need(q);
+  renderNav();
+}
+function renderNav(){
+  $('#nav').innerHTML = S.items.map((it, k) => {
+    const c = [];
+    if (it.ans.size) c.push('answered');
+    if (it.flag) c.push('flagged');
+    if (k === S.i) c.push('current');
+    if (it.checked) c.push(isRight(it) ? 'ok' : 'ko');
+    return `<button class="${c.join(' ')}" data-k="${k}" title="${it.flag ? 'Flagged' : ''}">${k + 1}</button>`;
+  }).join('');
+  $$('#nav button').forEach(b => b.onclick = () => { S.i = +b.dataset.k; render(); });
+}
+$('#prev').onclick = () => { if (S.i > 0) { S.i--; render(); } };
+$('#next').onclick = () => { if (S.i < S.items.length - 1) { S.i++; render(); } };
+$('#flag').onclick = () => { const it = S.items[S.i]; it.flag = !it.flag; render(); };
+$('#check').onclick = () => { S.items[S.i].checked = true; render(); };
+$('#submit').onclick = () => finish(false);
+document.addEventListener('keydown', e => {
+  if ($('#quiz').classList.contains('hidden') || e.target.tagName === 'INPUT' && e.target.type === 'number') return;
+  if (e.key === 'ArrowRight') $('#next').click();
+  if (e.key === 'ArrowLeft') $('#prev').click();
+});
+
+/* ---------- results ---------- */
+function finish(timeout){
+  if (!timeout) {
+    const un = S.items.filter(it => !it.ans.size).length, fl = S.items.filter(it => it.flag).length;
+    if (!confirm(`Submit and score now?${un ? `\n${un} unanswered.` : ''}${fl ? `\n${fl} flagged for review.` : ''}`)) return;
+  }
+  clearInterval(timerId);
+  const total = S.items.length, ok = S.items.filter(isRight).length;
+  $('#score').textContent = Math.round(ok / total * 100) + '%';
+  $('#scoreDetail').textContent = `${ok} of ${total} correct${timeout ? ' · time expired' : ''}`;
+
+  const byDom = {};
+  S.items.forEach(it => { const k = String(it.q.domain); byDom[k] ??= { t: 0, c: 0 }; byDom[k].t++; if (isRight(it)) byDom[k].c++; });
+  $('#domTable').innerHTML = data.domains.filter(d => byDom[String(d.id)]).map(d => {
+    const r = byDom[String(d.id)], pct = Math.round(r.c / r.t * 100);
+    return `<tr><td>${esc(d.name)}</td><td>${r.c}/${r.t} (${pct}%)</td><td><div class="bar"><span style="width:${pct}%"></span></div></td></tr>`;
+  }).join('');
+  $('#retryWrong').disabled = ok === total;
+  $('#onlyWrong').checked = false;
+  const pass = data.exam.passPercent;
+  $('#passNote').textContent = (pass != null ? `Pass mark ${pass}%: ${ok / total * 100 >= pass ? 'passed' : 'not passed'}. ` : '') + 'Multi-select questions get no partial credit.';
+  renderReview();
+  show('#results');
+  sendResults(timeout, ok, total);
+}
+
+async function sendResults(timeout, ok, total){
+  const note = $('#sendNote');
+  if (!config.results || (config.once && sent)) { note.textContent = ''; return; }
+  const body = {
+    set: setName,
+    exam: { code: data.exam.code ?? null, title: data.exam.title },
+    mode: S.mode, timedOut: !!timeout, startedAt: S.start, finishedAt: new Date().toISOString(),
+    score: { correct: ok, total, percent: Math.round(ok / total * 100) },
+    items: S.items.map(it => ({ id: it.q.id, domain: it.q.domain, correct: isRight(it), answer: [...it.ans], expected: it.q.correct, flagged: it.flag }))
+  };
+  try {
+    const r = await fetch('/api/results', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    sent = true;
+    note.textContent = config.once ? 'Results sent. You can close this tab.' : 'Results saved.';
+  } catch (err) { note.textContent = 'Could not send the results: ' + err.message; }
+}
+function renderReview(){
+  const only = $('#onlyWrong').checked;
+  $('#review').innerHTML = S.items.map((it, k) => {
+    const right = isRight(it);
+    if (only && right) return '';
+    const q = it.q;
+    const yours = it.ans.size ? [...it.ans].map(id => optHtml(q, id)).join('<br>') : '<i>No answer</i>';
+    const corr = q.correct.map(id => optHtml(q, id)).join('<br>');
+    return `<div class="card rv ${right ? '' : 'bad'}">
+      <div class="row spread"><b>${k + 1}. ${right ? '✔' : '✘'} ${esc(q.id)}</b><span><span class="tag">${esc(domainLabel(q.domain))}</span></span></div>
+      <div class="md">${md(q.question)}${q.type === 'multiple' ? ` <span class="muted">(Select ${WORDS[q.selectCount] || q.selectCount})</span>` : ''}</div>
+      ${codeBlock(q.code?.source)}
+      <p><span class="muted">Your answer:</span><br>${yours}</p>
+      <p><span class="muted">Correct answer:</span><br>${corr}</p>
+      <div class="explain"><div class="md">${md(q.explanation)}</div>${refHtml(q.reference)}</div>
+    </div>`;
+  }).join('');
+}
+$('#onlyWrong').onchange = renderReview;
+$('#retryWrong').onclick = () => startSession(shuffle(S.items.filter(it => !isRight(it)).map(it => it.q)));
+$('#newSession').onclick = () => show('#setup');
+boot();
+</script>
+</body>
+</html>
+

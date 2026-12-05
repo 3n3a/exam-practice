@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "questions.schema.json",
+  "title": "Practice Question Set",
+  "description": "A practice exam for exam-practice: exam metadata, weighted domains and questions.",
+  "type": "object",
+  "required": ["exam", "domains", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "exam": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "description": "Short code shown in the header." },
+        "title": { "type": "string", "minLength": 1 },
+        "blueprintVersion": { "type": "string" },
+        "durationMinutes": { "type": "integer", "minimum": 1, "description": "With questionCount, sets the pace of timed mode (default 1.5 min per question)." },
+        "questionCount": { "type": "integer", "minimum": 1 },
+        "passPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "disclaimer": { "type": "string" }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/domainId" },
+          "name": { "type": "string", "minLength": 1 },
+          "weight": { "type": "number", "minimum": 0, "maximum": 100, "description": "Percent of exam. If any domain omits it, all count equally." },
+          "subtopics": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "questions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/question" } }
+  },
+  "$defs": {
+    "domainId": { "oneOf": [{ "type": "integer" }, { "type": "string", "minLength": 1 }] },
+    "option": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z]$" },
+        "text": { "type": "string", "minLength": 1 },
+        "code": { "type": "string", "description": "Snippet shown under the option text." }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "domain", "type", "question", "options", "correct", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "domain": { "$ref": "#/$defs/domainId", "description": "Must match a domains[].id." },
+        "subtopic": { "type": "string" },
+        "type": { "enum": ["single", "multiple"] },
+        "question": { "type": "string", "minLength": 1, "description": "Stem. Supports `inline code` and ``` fences. Don't add '(Select two)'." },
+        "code": {
+          "type": "object",
+          "required": ["source"],
+          "additionalProperties": false,
+          "properties": { "language": { "type": "string" }, "source": { "type": "string", "minLength": 1 } }
+        },
+        "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/option" } },
+        "correct": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]$" } },
+        "selectCount": { "type": "integer", "minimum": 2, "description": "Required for multiple; must equal correct.length." },
+        "difficulty": { "enum": ["easy", "medium", "hard"] },
+        "explanation": { "type": "string", "description": "Options are shuffled, so don't refer to them by letter." },
+        "reference": {
+          "type": "object",
+          "required": ["topic"],
+          "additionalProperties": false,
+          "properties": {
+            "topic": { "type": "string" },
+            "url": { "type": "string", "format": "uri", "description": "Only https links are made clickable." }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "single" } } },
+          "then": { "properties": { "correct": { "maxItems": 1 } }, "not": { "required": ["selectCount"] } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "multiple" } } },
+          "then": { "required": ["selectCount"], "properties": { "options": { "minItems": 4 }, "correct": { "minItems": 2 } } }
+        }
+      ]
+    }
+  }
+}

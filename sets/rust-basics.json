@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/questions.schema.json",
+  "exam": {
+    "code": "RUST",
+    "title": "Rust basics",
+    "passPercent": 70
+  },
+  "domains": [
+    {
+      "id": "ownership",
+      "name": "Ownership and borrowing",
+      "weight": 60
+    },
+    {
+      "id": "errors",
+      "name": "Error handling",
+      "weight": 40
+    }
+  ],
+  "questions": [
+    {
+      "id": "own-1",
+      "domain": "ownership",
+      "type": "single",
+      "difficulty": "easy",
+      "question": "What happens when this is compiled?",
+      "code": {
+        "language": "rust",
+        "source": "let a = String::from(\"hi\");\nlet b = a;\nprintln!(\"{a}\");"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "It prints `hi`"
+        },
+        {
+          "id": "B",
+          "text": "It fails: `a` is used after being moved"
+        },
+        {
+          "id": "C",
+          "text": "It panics at runtime"
+        },
+        {
+          "id": "D",
+          "text": "It prints an empty line"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "`String` is not `Copy`, so `let b = a;` moves it and `a` can no longer be used. The compiler rejects this, so nothing runs, panics or prints.",
+      "reference": {
+        "topic": "The Book: What is ownership?",
+        "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+      }
+    },
+    {
+      "id": "own-2",
+      "domain": "ownership",
+      "type": "multiple",
+      "difficulty": "medium",
+      "question": "Which statements about references are correct?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Any number of shared references can exist at once"
+        },
+        {
+          "id": "B",
+          "text": "A mutable reference excludes all other references while it is in use"
+        },
+        {
+          "id": "C",
+          "text": "A reference may outlive the value it points to"
+        },
+        {
+          "id": "D",
+          "text": "Two mutable references to one value may be used alternately"
+        }
+      ],
+      "correct": [
+        "A",
+        "B"
+      ],
+      "selectCount": 2,
+      "explanation": "Either many `&T` or exactly one `&mut T`. References may never outlive their referent, and using two `&mut T` alternately would overlap their lifetimes.",
+      "reference": {
+        "topic": "The Book: References and borrowing",
+        "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+      }
+    },
+    {
+      "id": "err-1",
+      "domain": "errors",
+      "type": "single",
+      "difficulty": "medium",
+      "question": "What does `?` do here when parsing fails?",
+      "code": {
+        "language": "rust",
+        "source": "fn double(s: &str) -> Result<i32, std::num::ParseIntError> {\n    Ok(s.parse::<i32>()? * 2)\n}"
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Panics"
+        },
+        {
+          "id": "B",
+          "text": "Returns the error from `double`, converted with `From`"
+        },
+        {
+          "id": "C",
+          "text": "Returns `Ok(0)`"
+        },
+        {
+          "id": "D",
+          "text": "Ignores the error and continues"
+        }
+      ],
+      "correct": [
+        "B"
+      ],
+      "explanation": "On `Err`, `?` returns early and converts the error with `From::from`. It never panics, substitutes a default or carries on.",
+      "reference": {
+        "topic": "The Book: Recoverable errors",
+        "url": "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+      }
+    }
+  ]
+}
